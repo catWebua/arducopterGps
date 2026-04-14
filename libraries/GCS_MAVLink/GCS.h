@@ -393,6 +393,7 @@ public:
     void send_set_position_target_global_int(uint8_t target_system, uint8_t target_component, const Location& loc);
     void send_rpm() const;
     void send_generator_status() const;
+    void send_custom_gps_command_long() const;
 #if AP_WINCH_ENABLED
     virtual void send_winch_status() const {};
 #endif
@@ -1198,6 +1199,7 @@ public:
     // return the number of valid GCS objects
     uint8_t num_gcs() const { return _num_gcs; };
     void send_message(enum ap_message id);
+    void send_custom_gps_command_long() const;
     void send_mission_item_reached_message(uint16_t mission_index);
     void send_named_float(const char *name, float value) const;
     void send_named_string(const char *name, const char *value) const;

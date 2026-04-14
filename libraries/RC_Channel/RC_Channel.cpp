@@ -252,6 +252,7 @@ const AP_Param::GroupInfo RC_Channel::var_info[] = {
     // @Values{Plane}: 184: System ID Chirp
     // @Values{Copter, Rover, Plane, Blimp, Sub}:  185:Mount Roll/Pitch Lock
     // @Values{Copter, Rover, Plane, Blimp, Sub}:  186:Mount POI Lock
+    // @Values{Copter, Rover, Plane, Blimp, Sub}:  187:Send GPS Coords
     // @Values{Rover}: 201:Roll
     // @Values{Rover}: 202:Pitch
     // @Values{Rover}: 207:MainSail
@@ -755,6 +756,7 @@ void RC_Channel::init_aux_function(const AUX_FUNC ch_option, const AuxSwitchPos 
 #if HAL_GENERATOR_ENABLED
     case AUX_FUNC::LOWEHEISER_THROTTLE:
 #endif
+    case AUX_FUNC::SEND_GPS_COORDS:
         break;
 
     // these functions require explicit initialization
@@ -934,6 +936,7 @@ const RC_Channel::LookupTable RC_Channel::lookuptable[] = {
 #if HAL_MOUNT_ENABLED
     { AUX_FUNC::MOUNT_LRF_ENABLE, "Mount LRF Enable"},
 #endif
+    { AUX_FUNC::SEND_GPS_COORDS, "Send GPS Coords"},
 };
 
 /* lookup the announcement for switch change */
@@ -1840,6 +1843,10 @@ bool RC_Channel::do_aux_function(const AuxFuncTrigger &trigger)
     }
 #endif // AP_MOUNT_POI_LOCK_ENABLED
 
+    case AUX_FUNC::SEND_GPS_COORDS:
+        do_aux_function_send_gps_coords(ch_flag);
+        break;
+
     case AUX_FUNC::MOUNT_LRF_ENABLE: {
         AP_Mount *mount = AP::mount();
         if (mount == nullptr) {
@@ -2125,6 +2132,13 @@ void RC_Channels::convert_options(const RC_Channel::AUX_FUNC old_option, const R
         if ((RC_Channel::AUX_FUNC)c->option.get() == old_option) {
             c->option.set_and_save((int16_t)new_option);
         }
+    }
+}
+
+void RC_Channel::do_aux_function_send_gps_coords(const AuxSwitchPos ch_flag)
+{
+    if (ch_flag == AuxSwitchPos::HIGH) {
+        gcs().send_custom_gps_command_long();
     }
 }
 

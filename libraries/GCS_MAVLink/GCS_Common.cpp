@@ -7823,4 +7823,38 @@ void GCS_MAVLINK::handle_radio_rc_channels(const mavlink_message_t &msg)
 }
 #endif // AP_RCPROTOCOL_MAVLINK_RADIO_ENABLED
 
+void GCS_MAVLINK::send_custom_gps_command_long() const
+{
+    Location loc;
+    if (!AP::ahrs().get_location(loc)) {
+        return;
+    }
+
+    if (!HAVE_PAYLOAD_SPACE(chan, COMMAND_LONG)) {
+        return;
+    }
+
+    mavlink_msg_command_long_send(
+        chan,
+        0,    // target_system
+        0,    // target_component
+        187,  // command (custom ID matching AUX_FUNC SEND_GPS_COORDS)
+        0,    // confirmation
+        0,    // param1
+        0,    // param2
+        0,    // param3
+        0,    // param4
+        loc.lat * 1.0e-7f, // param5: lat
+        loc.lng * 1.0e-7f, // param6: lng
+        loc.alt * 1.0e-2f  // param7: alt (m)
+    );
+}
+
+void GCS::send_custom_gps_command_long() const
+{
+    for (uint8_t i=0; i<num_gcs(); i++) {
+        chan(i)->send_custom_gps_command_long();
+    }
+}
+
 #endif  // HAL_GCS_ENABLED
